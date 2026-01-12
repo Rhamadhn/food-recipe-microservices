@@ -1,0 +1,81 @@
+version: '3.8'
+
+services:
+  # --- BACKEND: RECIPE SERVICE (Lumen + Postgres) ---
+  recipe-app:
+    build: ./recipe-service
+    container_name: recipe-app
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db_recipe
+    networks:
+      - micro-network
+
+  db_recipe:
+    image: postgres:15-alpine
+    container_name: db_recipe
+    environment:
+      POSTGRES_DB: recipe_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata_recipe:/var/lib/postgresql/data
+    networks:
+      - micro-network
+
+  # --- BACKEND: RATING SERVICE (Node.js + MySQL) ---
+  rating-app:
+    build: ./rating-service
+    container_name: rating-app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db_rating
+      DB_USER: user
+      DB_PASSWORD: password
+      DB_NAME: rating_db
+    depends_on:
+      - db_rating
+    networks:
+      - micro-network
+
+  db_rating:
+    image: mysql:8.0
+    container_name: db_rating
+    restart: always
+    environment:
+      MYSQL_DATABASE: rating_db
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysqldata_rating:/var/lib/mysql
+    networks:
+      - micro-network
+
+  # --- FRONTEND: WEB APP ---
+  frontend:
+    image: nginx:alpine
+    container_name: frontend-web
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+    networks:
+      - micro-network
+
+networks:
+  micro-network:
+    driver: bridge
+
+volumes:
+  pgdata_recipe:
+  mysqldata_rating:

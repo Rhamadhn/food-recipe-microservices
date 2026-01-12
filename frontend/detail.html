@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Resep | FoodieRecipe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #10b981;
+            --primary-light: #d1fae5;
+            --primary-dark: #059669;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-light: #9ca3af;
+            --background-light: #f9fafb;
+            --border-color: #e5e7eb;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            --card-hover-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --rating-gold: #fbbf24;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+        
+        /* Back Button */
+        .back-btn {
+            color: var(--text-secondary);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            margin-bottom: 1.5rem;
+        }
+        
+        .back-btn:hover {
+            color: var(--primary-color);
+            transform: translateX(-3px);
+        }
+        
+        /* Recipe Content */
+        .recipe-header {
+            margin-bottom: 2rem;
+        }
+        
+        .recipe-title {
+            font-weight: 700;
+            font-size: 2.25rem;
+            color: var(--text-primary);
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+        }
+        
+        .recipe-meta {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .recipe-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 0.75rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+            border-radius: 3px;
+        }
+        
+        /* Ingredients List */
+        .ingredients-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .ingredient-item {
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            background: var(--background-light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        .ingredient-item:hover {
+            background: var(--primary-light);
+            transform: translateX(5px);
+        }
+        
+        .ingredient-item::before {
+            content: '✓';
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        /* Rating Sidebar */
+        .rating-sidebar {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+        
+        .rating-form-title {
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+        }
+        
+        .star-rating {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+        
+        .star-rating input {
+            display: none;
+        }
+        
+        .star-rating label {
+            font-size: 2rem;
+            color: var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: var(--rating-gold);
+        }
+        
+        .star-rating input:checked ~ label {
+            color: var(--rating-gold);
+        }
+        
+        .form-control {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.875rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+        }
+        
+        /* Rating List */
+        .ratings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .rating-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+        
+        .rating-item:hover {
+            box-shadow: var(--card-hover-shadow);
+        }
+        
+        .rating-stars {
+            color: var(--rating-gold);
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .rating-comment {
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .rating-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+        
+        .no-ratings {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-secondary);
+        }
+        
+        .no-ratings i {
+            font-size: 3rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .recipe-content {
+                padding: 1.5rem;
+            }
+            
+            .recipe-title {
+                font-size: 1.75rem;
+            }
+            
+            .rating-sidebar {
+                padding: 1.5rem;
+            }
+            
+            .section-title {
+                font-size: 1.25rem;
+            }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-egg-fried me-2"></i>FoodieRecipe
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="bi bi-house-door me-1"></i>Beranda
+                        </a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-light" href="add.html">
+                            <i class="bi bi-plus-lg me-1"></i>Tambah Resep
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+        <!-- Back Button -->
+        <a href="index.html" class="back-btn fade-in">
+            <i class="bi bi-arrow-left"></i>
+            Kembali ke Daftar Resep
+        </a>
+        
+        <div class="row">
+            <!-- Recipe Content -->
+            <div class="col-lg-7">
+                <div id="recipe-content" class="recipe-content fade-in">
+                    <!-- Content will be loaded by JavaScript -->
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Memuat...</span>
+                        </div>
+                        <p class="mt-3 text-muted">Memuat resep...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Rating Sidebar -->
+            <div class="col-lg-5">
+                <!-- Rating Form -->
+                <div class="rating-sidebar fade-in">
+                    <h3 class="rating-form-title">
+                        <i class="bi bi-star-fill me-2" style="color: var(--rating-gold);"></i>
+                        Beri Rating
+                    </h3>
+                    
+                    <form id="ratingForm">
+                        <div class="star-rating">
+                            <input type="radio" id="star5" name="rating" value="5">
+                            <label for="star5">★</label>
+                            <input type="radio" id="star4" name="rating" value="4">
+                            <label for="star4">★</label>
+                            <input type="radio" id="star3" name="rating" value="3">
+                            <label for="star3">★</label>
+                            <input type="radio" id="star2" name="rating" value="2">
+                            <label for="star2">★</label>
+                            <input type="radio" id="star1" name="rating" value="1">
+                            <label for="star1">★</label>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <textarea id="comment" class="form-control" 
+                                      rows="4" 
+                                      placeholder="Bagaimana pendapat Anda tentang resep ini?"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send me-2"></i>Kirim Rating
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Ratings List -->
+                <div class="rating-sidebar fade-in">
+                    <div class="ratings-header">
+                        <h3 class="rating-form-title mb-0">
+                            <i class="bi bi-chat-square-text me-2"></i>
+                            Komentar
+                        </h3>
+                        <span id="rating-count" class="badge bg-primary">0</span>
+                    </div>
+                    
+                    <div id="rating-list">
+                        <!-- Ratings will be loaded by JavaScript -->
+                        <div class="no-ratings">
+                            <i class="bi bi-chat-left"></i>
+                            <h4>Belum ada komentar</h4>
+                            <p>Jadilah yang pertama memberikan penilaian</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Get recipe ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const recipeId = urlParams.get('id');
+
+        // Initialize star rating interaction
+        function initStarRating() {
+            const stars = document.querySelectorAll('.star-rating input');
+            const labels = document.querySelectorAll('.star-rating label');
+            
+            stars.forEach((star, index) => {
+                star.addEventListener('change', () => {
+                    labels.forEach((label, labelIndex) => {
+                        if (labelIndex <= index) {
+                            label.style.color = '#fbbf24';
+                        }
+                    });
+                });
+            });
+            
+            labels.forEach((label, index) => {
+                label.addEventListener('mouseover', () => {
+                    labels.forEach((l, lIndex) => {
+                        l.style.color = lIndex <= index ? '#fbbf24' : '#e5e7eb';
+                    });
+                });
+                
+                label.addEventListener('mouseleave', () => {
+                    const checkedStar = document.querySelector('.star-rating input:checked');
+                    if (checkedStar) {
+                        const checkedIndex = Array.from(stars).indexOf(checkedStar);
+                        labels.forEach((l, lIndex) => {
+                            l.style.color = lIndex <= checkedIndex ? '#fbbf24' : '#e5e7eb';
+                        });
+                    } else {
+                        labels.forEach(l => l.style.color = '#e5e7eb');
+                    }
+                });
+            });
+        }
+
+        async function loadDetail() {
+            try {
+                // 1. Load Recipe Details
+                const resRecipe = await fetch(`http://localhost:8000/recipes`);
+                const recipes = await resRecipe.json();
+                const recipe = recipes.find(r => r.id == recipeId);
+
+                if (recipe) {
+                    const ingredients = JSON.parse(recipe.isi_resep);
+                    document.getElementById('recipe-content').innerHTML = `
+                        <div class="recipe-header">
+                            <h1 class="recipe-title">${recipe.judul}</h1>
+                            <div class="recipe-meta">
+                                <span>
+                                    <i class="bi bi-calendar3"></i>
+                                    ${recipe.tanggal}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="recipe-section">
+                            <h2 class="section-title">Bahan-bahan</h2>
+                            <ul class="ingredients-list">
+                                ${ingredients.map(ingredient => `
+                                    <li class="ingredient-item">
+                                        ${ingredient}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        
+                        <div class="recipe-section mt-4">
+                            <h2 class="section-title">Cara Membuat</h2>
+                            <p>Ikuti langkah-langkah pembuatan resep ini dengan bahan-bahan yang telah disiapkan.</p>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('recipe-content').innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="bi bi-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+                            <h3 class="mt-3">Resep Tidak Ditemukan</h3>
+                            <p class="text-muted">Resep yang Anda cari tidak ditemukan.</p>
+                            <a href="index.html" class="btn btn-primary mt-2">
+                                <i class="bi bi-arrow-left me-1"></i>Kembali ke Beranda
+                            </a>
+                        </div>
+                    `;
+                }
+
+                // 2. Load Ratings
+                const resRating = await fetch(`http://localhost:3000/ratings/${recipeId}`);
+                const ratings = await resRating.json();
+                const ratingContainer = document.getElementById('rating-list');
+                
+                // Update rating count
+                document.getElementById('rating-count').textContent = ratings.length;
+                
+                if (ratings.length === 0) {
+                    ratingContainer.innerHTML = `
+                        <div class="no-ratings">
+                            <i class="bi bi-chat-left"></i>
+                            <h4>Belum ada komentar</h4>
+                            <p>Jadilah yang pertama memberikan penilaian</p>
+                        </div>
+                    `;
+                } else {
+                    ratingContainer.innerHTML = ratings.map(rating => `
+                        <div class="rating-item fade-in">
+                            <div class="rating-stars">
+                                ${'★'.repeat(rating.rating)}${'☆'.repeat(5 - rating.rating)}
+                            </div>
+                            <p class="rating-comment">${rating.comment || 'Tidak ada komentar'}</p>
+                            <div class="rating-meta">
+                                <span>Pengguna #${rating.id}</span>
+                                <span>${new Date().toLocaleDateString('id-ID', { 
+                                    day: 'numeric', 
+                                    month: 'short', 
+                                    year: 'numeric' 
+                                })}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+            } catch (error) {
+                console.error("Error loading details:", error);
+                document.getElementById('recipe-content').innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="bi bi-exclamation-circle text-danger" style="font-size: 3rem;"></i>
+                        <h3 class="mt-3">Terjadi Kesalahan</h3>
+                        <p class="text-muted">Gagal memuat data. Silakan coba lagi.</p>
+                        <button onclick="location.reload()" class="btn btn-primary mt-2">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Coba Lagi
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // Rating Form Submission
+        document.getElementById('ratingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const ratingInput = document.querySelector('.star-rating input:checked');
+            if (!ratingInput) {
+                alert('Silakan beri rating terlebih dahulu');
+                return;
+            }
+            
+            const rating = ratingInput.value;
+            const comment = document.getElementById('comment').value;
+            
+            try {
+                const response = await fetch('http://localhost:3000/ratings', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json' 
+                    },
+                    body: JSON.stringify({ 
+                        resep_id: parseInt(recipeId), 
+                        rating: parseInt(rating), 
+                        comment: comment || ''
+                    })
+                });
+
+                if (response.ok) {
+                    // Reset form
+                    document.querySelectorAll('.star-rating input').forEach(input => {
+                        input.checked = false;
+                    });
+                    document.querySelectorAll('.star-rating label').forEach(label => {
+                        label.style.color = '#e5e7eb';
+                    });
+                    document.getElementById('comment').value = '';
+                    
+                    // Show success message
+                    const submitBtn = document.querySelector('#ratingForm button[type="submit"]');
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Berhasil!';
+                    submitBtn.classList.add('btn-success');
+                    submitBtn.classList.remove('btn-primary');
+                    
+                    // Reload ratings after 1.5 seconds
+                    setTimeout(() => {
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.classList.remove('btn-success');
+                        submitBtn.classList.add('btn-primary');
+                        loadDetail();
+                    }, 1500);
+                }
+            } catch (error) {
+                console.error("Error submitting rating:", error);
+                alert('Gagal mengirim rating. Silakan coba lagi.');
+            }
+        });
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDetail();
+            initStarRating();
+        });
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
